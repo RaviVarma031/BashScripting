@@ -1,0 +1,183 @@
+#!/bin/bash - Invokes the interpreter and executes all our commands.
+--------------------------------------------------------------------------
+Variables:
+
+SKILL = "DevOps"
+echo $SKILL (prints DevOps)
+
+echo SKILL (prints SKILL)
+
+PACKAGE="apache2 wget unzip"
+apt install $PACKAGE -y
+--------------------------------------------
+1. Defining a Variable
+
+In Bash, a variable is created by simply assigning a value without spaces around the = sign:
+NAME="Alice"
+AGE=30
+
+Key points:
+No spaces around =.
+Strings can be in quotes (" or '), numbers don’t need quotes.
+By default, variables are strings.
+
+2. Accessing a Variable
+
+Use $ to access the value:
+echo $NAME
+echo "Age: $AGE"
+${VAR} is often safer when concatenating:
+GREETING="Hello"
+echo "${GREETING}World"  # prints HelloWorld
+
+3. Environment vs. Local Variables
+Local variable (only in the current shell):
+
+MYVAR="something"
+
+Exported variable (available to child processes):
+
+export PATH="/usr/local/bin:$PATH"
+
+4. Special Variables
+
+Bash has built-in special variables:
+
+| Variable  | Meaning                     |
+| --------- | --------------------------- |
+| `$0`      | Name of the script          |
+| `$1, $2…` | Script arguments            |
+| `$#`      | Number of arguments         |
+| `$@`      | All arguments               |
+| `$?`      | Exit status of last command |
+| `$$`      | PID of current shell        |
+| `$!`      | PID of last background job  |
+
+5. Variable Operations
+Strings:
+
+NAME="Bob"
+echo ${NAME,,}   # lowercase -> bob
+echo ${NAME^^}   # uppercase -> BOB
+
+Numbers (arithmetic):
+
+NUM1=5
+NUM2=3
+SUM=$((NUM1 + NUM2))
+echo $SUM  # 8
+
+Read user input:
+
+read -p "Enter your name: " USERNAME
+echo "Hello, $USERNAME"
+
+6. Unsetting a Variable
+
+unset NAME
+echo $NAME  # prints nothing
+
+💡 Tip: Quotes are important in Bash to prevent word splitting.
+
+VAR="Hello World"
+echo $VAR    # works, but can misbehave in loops
+echo "$VAR"  # safe, preserves spaces
+----------------------------------------------------------------------------------------
+Quotes in Bash:
+
+we have single and double quotes in bash.
+
+SKILL="DevOps"
+echo $SKILL
+
+SKILL='DevOps'
+echo $SKILL
+
+Both perform the same way, if we declare again the value is overridden.
+
+But
+
+echo "I have got $SKILL skills" #prints I have got DevOps skills
+
+echo 'I have got $SKILL skills' #I have got $SKILL skills
+
+the value of variables wont get printed when used in single quotes''
+
+echo "Due to $VIRUS virus, company has lost \$9 million dollars"
+
+prints - Due to Covid19 virus, company has lost $9 million dollars
+
+\ - treats the character after as a normal character, eliminates any speciality of $ ( in double quotes)
+--------------------------------------------------------------------------------------------
+Command substitution:
+Command substitution in Bash lets you run a command and use its output as part of another command.
+It’s a fundamental feature for writing flexible shell scripts.
+
+There are two ways to do it:
+
+1. Modern (recommended)
+
+$(command)
+
+2. Old Style (backticks avoid if possible)
+`command`
+
+Basic Examples
+Example 1: Capture output
+
+current_date=$(date)
+echo "Today is $current_date"
+
+Example 2: Inline usage
+
+echo "You are in $(pwd)"
+-------------------------------
+ free -m
+               total        used        free      shared  buff/cache   available
+Mem:             911         413         221           3         462         497
+Swap:              0           0           0
+
+free -m | grep Mem
+Mem:             911         414         220           3         462         496
+
+FREE_RAM=$(free -m | grep Mem | awk '{print $4}')
+root@ip-172-31-87-102:~# echo "FREE RAM is $FREE_RAM mb."
+
+u can assign variable either in `` or $()
+----------------------------------------------------------------------------------------
+export: export is used to make a variable available to child processes (sub‑shells).
+export SEASON="Summer"
+
+Files where you can set exported variables
+User‑specific files
+
+~/.profile
+~/.bashrc
+These apply only to that user.
+
+System‑wide file
+/etc/profile
+
+Precedence Order (Who wins?)
+If the same variable is defined in multiple files:
+/etc/profile      → loaded first (system level)
+~/.profile        → loaded next
+~/.bashrc         → loaded last (highest precedence)
+
+🔹 User files override system files
+🔹 ~/.bashrc has highest priority because it is sourced on every interactive shell.
+
+Example Scenario
+If you set:
+In /etc/profile:
+SEASON="Winter"
+
+In ~/.bashrc:
+export SEASON="Summer"
+
+👉 The final value will be:
+SEASON="Summer"
+
+Because .bashrc is always loaded for the user’s interactive sessions, and last assignment wins.
+
+--------------------------------------------------------------------
